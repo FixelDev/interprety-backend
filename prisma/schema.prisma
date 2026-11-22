@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique
+  description String
+  unitPrice   Decimal     @db.Decimal(10, 2)
+  weight      Decimal     @db.Decimal(10, 3)
+  categoryId  Int
+  category    Category    @relation(fields: [categoryId], references: [id])
+  orderItems  OrderItem[]
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[]
+}
+
+model Order {
+  id               Int         @id @default(autoincrement())
+  createDate       DateTime    @default(now())
+  confirmationDate DateTime
+  orderStatusId    Int
+  orderStatus      OrderStatus @relation(fields: [orderStatusId], references: [id])
+  userName         String
+  email            String
+  phoneNumber      String
+  orderItems       OrderItem[]
+}
+
+model OrderStatus {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  orders Order[]
+}
+
+model OrderItem {
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  quantity  Int
+  unitPrice Decimal @db.Decimal(10, 2)
+
+  @@unique([orderId, productId])
+}

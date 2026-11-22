@@ -1,2 +1,1 @@
-console.log('Happy developing ✨')
-n
+console.log('Happy developing ✨');
