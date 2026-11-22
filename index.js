@@ -1,1 +1,3 @@
-console.log('Happy developing ✨');
+import {findAll} from "./repositories/productRepository.js";
+
+console.log(findAll());
