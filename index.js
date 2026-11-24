@@ -1,3 +1,8 @@
-import {findAll} from "./repositories/productRepository.js";
+import 'dotenv/config.js';
+import app from './app.js';
 
-console.log(findAll());
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`API sklepu działa pod adresem http://localhost:${PORT}`);
+})
