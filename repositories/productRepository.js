@@ -7,3 +7,14 @@ export function findAll() {
         }
     });
 }
+
+export function findOne(id) {
+    return prisma.product.findUnique({
+        where: {
+            id: id
+        },
+        include: {
+            category: true
+        }
+    });
+}

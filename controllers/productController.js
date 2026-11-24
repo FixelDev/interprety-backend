@@ -9,3 +9,12 @@ export async function getAllProducts(req, res, next) {
         next(err);
     }
 }
+
+export async function getProduct(req, res, next) {
+    try {
+        const product = await productService.getProduct(req.params.id);
+        res.status(StatusCodes.OK).json(product);
+    } catch (err) {
+        next(err);
+    }
+}

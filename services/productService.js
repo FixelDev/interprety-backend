@@ -1,5 +1,15 @@
-import {findAll} from "../repositories/productRepository.js";
+import * as productRepository from "../repositories/productRepository.js";
 
 export async function getAllProducts() {
-    return findAll();
+    return productRepository.findAll();
+}
+
+export async function getProduct(id) {
+    const parsedId = parseInt(id);
+
+    if (isNaN(parsedId)) {
+
+    }
+
+    return productRepository.findOne(id);
 }
