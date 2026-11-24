@@ -1,8 +1,8 @@
 import * as productRepository from "../repositories/productRepository.js";
-import {BadRequest} from "../errors/AppError.js";
+import {BadRequest, NotFound} from "../errors/AppError.js";
 
 export async function getAllProducts() {
-    return productRepository.findAll();
+    return await productRepository.findAll();
 }
 
 export async function getProduct(id) {
@@ -12,5 +12,11 @@ export async function getProduct(id) {
         throw new BadRequest(`ID produktu: ${id} nie jest wartością liczbową!`);
     }
 
-    return productRepository.findOne(parsedId);
+    const product = await productRepository.findOne(parsedId);
+
+    if (!product) {
+        throw new NotFound(`Produkt o ID: ${id} nie istnieje!`);
+    }
+
+    return product;
 }

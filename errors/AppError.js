@@ -13,5 +13,10 @@ export class BadRequest extends AppError {
     constructor(message) {
         super(StatusCodes.BAD_REQUEST, message);
     }
+}
 
+export class NotFound extends AppError {
+    constructor(message) {
+        super(StatusCodes.NOT_FOUND, message);
+    }
 }
