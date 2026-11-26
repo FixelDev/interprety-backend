@@ -20,3 +20,9 @@ export class NotFound extends AppError {
         super(StatusCodes.NOT_FOUND, message);
     }
 }
+
+export class UnprocessableContent extends AppError {
+    constructor(message) {
+        super(StatusCodes.UNPROCESSABLE_ENTITY, message);
+    }
+}

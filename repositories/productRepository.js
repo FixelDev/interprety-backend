@@ -18,3 +18,28 @@ export function findOne(id) {
         }
     });
 }
+
+export function create(data) {
+    return prisma.product.create({
+        data,
+        include: {
+            category: true
+        }
+    });
+}
+
+export function findCategoryById(categoryId) {
+    return prisma.category.findUnique({
+        where: { id: categoryId },
+    });
+}
+
+export function update(id, data) {
+    return prisma.product.update({
+        where: { id },
+        data,
+        include: {
+            category: true,
+        },
+    });
+}
