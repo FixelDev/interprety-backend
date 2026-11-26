@@ -1,18 +1,18 @@
 import {prisma} from "../db/prisma.js";
 
 const CATEGORIES = [
-    'Books',
-    'Health',
-    'Electronics',
+    'Ksiazki',
+    'Zdrowie',
+    'Elektronika',
     'AGD',
-    'House'
+    'Dom'
 ];
 
 const ORDER_STATUSES = [
-    'PENDING',
-    'CONFIRMED',
-    'CANCELED',
-    'FINISHED'
+    'NIEZATWIERDZONE',
+    'ZATWIERDZONE',
+    'ANULOWANE',
+    'ZREALIZOWANE'
 ];
 
 async function main() {
@@ -46,21 +46,21 @@ async function main() {
                     description: 'Przełączniki liniowe, układ US, podświetlenie RGB',
                     unitPrice: 299.99,
                     weight: 0.85,
-                    categoryId: savedCategories['Electronics'],
+                    categoryId: savedCategories['Elektronika'],
                 },
                 {
                     name: 'Czysty kod. Podręcznik dobrego programisty',
                     description: 'Klasyczna książka o tworzeniu czytelnego oprogramowania',
                     unitPrice: 79.50,
                     weight: 0.62,
-                    categoryId: savedCategories['Books'],
+                    categoryId: savedCategories['Ksiazki'],
                 },
                 {
                     name: 'Mata treningowa antypoślizgowa',
                     description: 'Grubość 6 mm, materiał TPE',
                     unitPrice: 119.00,
                     weight: 1.10,
-                    categoryId: savedCategories['Health'],
+                    categoryId: savedCategories['Zdrowie'],
                 },
             ],
         });
