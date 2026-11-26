@@ -13,22 +13,28 @@ const ALLOWED_TRANSITIONS = {
 
 const TERMINAL_STATUSES = new Set(['ANULOWANE', 'ZREALIZOWANE']);
 
-export async function getAllOrders() {
-    return await orderRepository.findAll();
+export async function getAllOrders(statusQuery) {
+    let statusId;
+
+    if (statusQuery !== undefined) {
+        statusId = parseId(statusQuery, 'statusu');
+    }
+
+    return await orderRepository.findAll(statusId);
 }
 
-function parseId(id) {
+function parseId(id, name) {
     const parsedId = parseInt(id);
 
     if (isNaN(parsedId)) {
-        throw new BadRequest(`ID zamówienia: ${id} nie jest wartością liczbową!`);
+        throw new BadRequest(`ID ${name}: ${id} nie jest wartością liczbową!`);
     }
 
     return parsedId;
 }
 
 export async function getOrder(id) {
-    const parsedId = parseId(id);
+    const parsedId = parseId(id, 'zamówienia');
 
     const order = await orderRepository.findOne(parsedId);
 
@@ -116,7 +122,7 @@ export async function createOrder(payload) {
 }
 
 export async function updateOrderStatus(id, payload) {
-    const parsedId = parseId(id);
+    const parsedId = parseId(id, 'zamówienia');
 
     const { status } = payload ?? {};
 

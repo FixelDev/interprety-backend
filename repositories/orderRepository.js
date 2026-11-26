@@ -1,14 +1,15 @@
 import {prisma} from "../db/prisma.js";
 
-export function findAll() {
+export function findAll(statusId = undefined) {
     return prisma.order.findMany({
+        where: statusId !== undefined ? { orderStatusId: statusId } : undefined,
         include: {
             orderStatus: true,
             orderItems: {
                 include: {
                     product: true,
                 },
-            }
+            },
         }
     });
 }
@@ -85,3 +86,4 @@ export function update(id, data) {
         },
     });
 }
+
