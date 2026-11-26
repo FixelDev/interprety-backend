@@ -1,6 +1,7 @@
 import express from "express";
 import {StatusCodes, getReasonPhrase} from 'http-status-codes';
 import productRoutes from "./routes/productRoutes.js";
+import categoryRoutes from "./routes/categoryRoutes.js";
 import {errorHandler} from "./errors/errorHandler.js";
 
 const app = express();
@@ -8,6 +9,7 @@ const app = express();
 app.use(express.json());
 
 app.use('/products', productRoutes);
+app.use('/categories', categoryRoutes);
 
 // app.use((req, res) => {
 //     res
