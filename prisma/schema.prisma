@@ -32,7 +32,7 @@ model Category {
 model Order {
   id               Int         @id @default(autoincrement())
   createDate       DateTime    @default(now())
-  confirmationDate DateTime
+  confirmationDate DateTime?
   orderStatusId    Int
   orderStatus      OrderStatus @relation(fields: [orderStatusId], references: [id])
   userName         String

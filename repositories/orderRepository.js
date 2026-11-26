@@ -4,7 +4,11 @@ export function findAll() {
     return prisma.order.findMany({
         include: {
             orderStatus: true,
-            orderItems: true
+            orderItems: {
+                include: {
+                    product: true,
+                },
+            }
         }
     });
 }
@@ -16,7 +20,53 @@ export function findOne(id) {
         },
         include: {
             orderStatus: true,
-            orderItems: true
+            orderItems: {
+                include: {
+                    product: true,
+                },
+            }
         }
+    });
+}
+
+export function create(orderData, itemsData) {
+    return prisma.$transaction(async (tx) => {
+        const createdOrder = await tx.order.create({
+            data: orderData,
+        });
+
+        await tx.orderItem.createMany({
+            data: itemsData.map((item) => ({
+                orderId: createdOrder.id,
+                productId: item.productId,
+                quantity: item.quantity,
+                unitPrice: item.unitPrice,
+            })),
+        });
+
+        return tx.order.findUnique({
+            where: { id: createdOrder.id },
+            include: {
+                orderStatus: true,
+                orderItems: {
+                    include: {
+                        product: true,
+                    },
+                },
+            },
+        });
+    });
+}
+
+
+export function findStatusByName(name) {
+    return prisma.orderStatus.findUnique({
+        where: { name },
+    });
+}
+
+export function findProductsByIds(ids) {
+    return prisma.product.findMany({
+        where: { id: { in: ids } },
     });
 }

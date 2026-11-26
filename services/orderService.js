@@ -1,6 +1,8 @@
 import * as orderRepository from "../repositories/orderRepository.js";
-import {BadRequest, NotFound} from "../errors/AppError.js";
-import * as productRepository from "../repositories/productRepository.js";
+import {BadRequest, NotFound, UnprocessableContent} from "../errors/AppError.js";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^\+48 \d{3} \d{3} \d{3}$/;
 
 export async function getAllOrders() {
     return await orderRepository.findAll();
@@ -26,4 +28,84 @@ export async function getOrder(id) {
     }
 
     return order;
+}
+
+export async function createOrder(payload) {
+    const { userName, email, phoneNumber, items } = payload ?? {};
+
+    if (userName.trim().length === 0) {
+        throw new UnprocessableContent('Nazwa użytkownika jest pusta!.');
+    }
+
+    if (email.trim().length === 0) {
+        throw new UnprocessableContent('Email użytkownika jest pusty!.');
+    }
+
+    if (phoneNumber.trim().length === 0) {
+        throw new UnprocessableContent('Numer telefonu użytkownika jest pusty!.');
+    }
+
+    if (!EMAIL_REGEX.test(email.trim())) {
+        throw new UnprocessableContent(`Email użytkownika: ${email} jest w niepoprawnym formacie!.`);
+    }
+
+    if (!PHONE_REGEX.test(phoneNumber.trim())) {
+        throw new UnprocessableContent(`Numer telefonu użytkownika: ${phoneNumber} jest w niepoprawnym formacie!.`);
+    }
+
+    if (items.length === 0) {
+        throw new UnprocessableContent('Zamówienie jest puste!.');
+    }
+
+    const seenProductIds = new Set();
+
+    for (const item of items) {
+        if (!Number.isInteger(item.productId)) {
+            throw new BadRequest(`ID produktu: ${item.productId} nie jest wartością liczbową!.`);
+        }
+
+        if (!Number.isInteger(item.quantity)) {
+            throw new BadRequest(`Ilość sztuk: ${item.quantity} nie jest wartością liczbową lub jest wartością niecałkowitą!.`);
+        }
+
+        if (item.quantity <= 0) {
+            throw new UnprocessableContent(`Ilość sztuk: ${item.quantity} ma wartość mniejszą lub równą 0!.`);
+        }
+
+        seenProductIds.add(item.productId);
+    }
+
+    const productIds = [...seenProductIds];
+    const products = await orderRepository.findProductsByIds(productIds);
+
+    if (products.length !== productIds.length) {
+        const foundIds = new Set(products.map((p) => p.id));
+        const missingId = productIds.find((id) => !foundIds.has(id));
+        throw new NotFound(`Produkt o ID: ${missingId} nie istnieje!`);
+    }
+
+    const productsMap = new Map(products.map((p) => [p.id, p]));
+    const initialStatus = await orderRepository.findStatusByName('NIEZATWIERDZONE');
+
+    if (!initialStatus) {
+        throw new NotFound(`Status nie istnieje!`);
+    }
+
+    const orderData = {
+        userName: userName.trim(),
+        email: email.trim(),
+        phoneNumber: phoneNumber.trim(),
+        confirmationDate: null,
+        orderStatus: {
+            connect: { id: initialStatus.id }
+        },
+    };
+
+    const itemsData = items.map((item) => ({
+        productId: item.productId,
+        quantity: item.quantity,
+        unitPrice: productsMap.get(item.productId).unitPrice,
+    }));
+
+    return await orderRepository.create(orderData, itemsData);
 }

@@ -5,5 +5,6 @@ const router = Router();
 
 router.get('/', orderController.getAllOrders);
 router.get('/:id', orderController.getOrder);
+router.post('/', orderController.addOrder);
 
 export default router;
