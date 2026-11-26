@@ -70,3 +70,18 @@ export function findProductsByIds(ids) {
         where: { id: { in: ids } },
     });
 }
+
+export function update(id, data) {
+    return prisma.order.update({
+        where: { id },
+        data,
+        include: {
+            orderStatus: true,
+            orderItems: {
+                include: {
+                    product: true,
+                },
+            },
+        },
+    });
+}

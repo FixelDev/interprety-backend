@@ -26,3 +26,9 @@ export class UnprocessableContent extends AppError {
         super(StatusCodes.UNPROCESSABLE_ENTITY, message);
     }
 }
+
+export class Conflict extends AppError {
+    constructor(message) {
+        super(StatusCodes.CONFLICT, message);
+    }
+}

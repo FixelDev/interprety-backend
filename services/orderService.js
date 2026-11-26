@@ -1,8 +1,17 @@
 import * as orderRepository from "../repositories/orderRepository.js";
-import {BadRequest, NotFound, UnprocessableContent} from "../errors/AppError.js";
+import {BadRequest, Conflict, NotFound, UnprocessableContent} from "../errors/AppError.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^\+48 \d{3} \d{3} \d{3}$/;
+
+const ALLOWED_TRANSITIONS = {
+    NIEZATWIERDZONE: ['ZATWIERDZONE', 'ANULOWANE'],
+    ZATWIERDZONE: ['ZREALIZOWANE', 'ANULOWANE'],
+    ANULOWANE: [],
+    ZREALIZOWANE: [],
+};
+
+const TERMINAL_STATUSES = new Set(['ANULOWANE', 'ZREALIZOWANE']);
 
 export async function getAllOrders() {
     return await orderRepository.findAll();
@@ -87,10 +96,6 @@ export async function createOrder(payload) {
     const productsMap = new Map(products.map((p) => [p.id, p]));
     const initialStatus = await orderRepository.findStatusByName('NIEZATWIERDZONE');
 
-    if (!initialStatus) {
-        throw new NotFound(`Status nie istnieje!`);
-    }
-
     const orderData = {
         userName: userName.trim(),
         email: email.trim(),
@@ -108,4 +113,47 @@ export async function createOrder(payload) {
     }));
 
     return await orderRepository.create(orderData, itemsData);
+}
+
+export async function updateOrderStatus(id, payload) {
+    const parsedId = parseId(id);
+
+    const { status } = payload ?? {};
+
+    if (status.trim().length === 0) {
+        throw new UnprocessableContent('Nazwa statusu jest pusta!.');
+    }
+
+    const nextStatusName = status.trim();
+
+    if (!Object.hasOwn(ALLOWED_TRANSITIONS, nextStatusName)) {
+        throw new NotFound(`Status zamówienia: "${nextStatusName}" nie istnieje!`);
+    }
+
+    const existingOrder = await orderRepository.findOne(parsedId);
+    if (!existingOrder) {
+        throw new NotFound(`Zamówienie o ID: ${parsedId} nie istnieje!`);
+    }
+
+    const currentStatusName = existingOrder.orderStatus.name;
+
+    if (TERMINAL_STATUSES.has(currentStatusName)) {
+        throw new Conflict(`Zamówienie o ID: ${parsedId} znajduje się w stanie końcowym: ${currentStatusName} i nie może zostać zmienione!`);
+    }
+
+    const allowedNextStatuses = ALLOWED_TRANSITIONS[currentStatusName];
+    if (!allowedNextStatuses.includes(nextStatusName)) {
+        throw new Conflict(`Niedozwolona zmiana stanu zamówienia z: ${currentStatusName} na: ${nextStatusName}!`);
+    }
+
+    const targetStatus = await orderRepository.findStatusByName(nextStatusName);
+
+    const updateData = {
+        orderStatus: {
+            connect: { id: targetStatus.id },
+        },
+        ...(nextStatusName === 'ZATWIERDZONE' && { confirmationDate: new Date() }),
+    };
+
+    return await orderRepository.update(parsedId, updateData);
 }

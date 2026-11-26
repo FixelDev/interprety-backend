@@ -15,3 +15,8 @@ export async function addOrder(req, res) {
     const createdOrder = await orderService.createOrder(req.body);
     res.status(StatusCodes.CREATED).json(createdOrder);
 }
+
+export async function changeOrderStatus(req, res) {
+    const updatedOrder = await orderService.updateOrderStatus(req.params.id, req.body);
+    res.status(StatusCodes.OK).json(updatedOrder);
+}
