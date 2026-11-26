@@ -4,5 +4,6 @@ import * as orderController from "../controllers/orderController.js";
 const router = Router();
 
 router.get('/', orderController.getAllOrders);
+router.get('/:id', orderController.getOrder);
 
 export default router;

@@ -8,3 +8,15 @@ export function findAll() {
         }
     });
 }
+
+export function findOne(id) {
+    return prisma.order.findUnique({
+        where: {
+            id: id
+        },
+        include: {
+            orderStatus: true,
+            orderItems: true
+        }
+    });
+}
