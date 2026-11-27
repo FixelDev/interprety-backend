@@ -13,14 +13,23 @@ const ALLOWED_TRANSITIONS = {
 
 const TERMINAL_STATUSES = new Set(['ANULOWANE', 'ZREALIZOWANE']);
 
-export async function getAllOrders(statusQuery) {
-    let statusId;
+export async function getAllOrders(query = {}) {
+    const { status, username } = query;
+    const filters = {};
 
-    if (statusQuery !== undefined) {
-        statusId = parseId(statusQuery, 'statusu');
+    if (status !== undefined) {
+        filters.statusId = parseId(status, 'statusu');
     }
 
-    return await orderRepository.findAll(statusId);
+    if (username !== undefined) {
+        if (username.trim().length === 0) {
+            throw new BadRequest('Nazwa użytkownika jest pusta!');
+        }
+
+        filters.userName = username.trim();
+    }
+
+    return await orderRepository.findAll(filters);
 }
 
 function parseId(id, name) {

@@ -2,7 +2,7 @@ import {StatusCodes} from "http-status-codes";
 import * as orderService from "../services/orderService.js";
 
 export async function getAllOrders(req, res) {
-    const orders = await orderService.getAllOrders(req.query.status);
+    const orders = await orderService.getAllOrders(req.query);
     res.status(StatusCodes.OK).json(orders);
 }
 

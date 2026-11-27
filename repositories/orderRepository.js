@@ -1,8 +1,18 @@
 import {prisma} from "../db/prisma.js";
 
-export function findAll(statusId = undefined) {
+export function findAll({ statusId, userName } = {}) {
+    const where = {};
+
+    if (statusId !== undefined) {
+        where.orderStatusId = statusId;
+    }
+
+    if (userName !== undefined) {
+        where.userName = userName;
+    }
+
     return prisma.order.findMany({
-        where: statusId !== undefined ? { orderStatusId: statusId } : undefined,
+        where,
         include: {
             orderStatus: true,
             orderItems: {
