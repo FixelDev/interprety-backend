@@ -14,32 +14,6 @@ app.use('/categories', categoryRoutes);
 app.use('/orders', orderRoutes);
 app.use('/order-statuses', orderStatusRoutes);
 
-// app.use((req, res) => {
-//     res
-//         .status(StatusCodes.NOT_FOUND)
-//         .type('application/problem+json')
-//         .json({
-//             type: 'about:blank',
-//             title: getReasonPhrase(StatusCodes.NOT_FOUND),
-//             status: StatusCodes.NOT_FOUND,
-//             detail: `Zasób ${req.method} ${req.originalUrl} nie istnieje.`,
-//         });
-// });
-//
-// app.use((err, req, res, next) => {
-//     const status = err.status || StatusCodes.INTERNAL_SERVER_ERROR;
-//
-//     res
-//         .status(status)
-//         .type('application/problem+json')
-//         .json({
-//             type: 'about:blank',
-//             title: getReasonPhrase(status),
-//             status,
-//             detail: err.message || 'Wystąpił nieoczekiwany błąd serwera.',
-//         });
-// });
-
 app.use(errorHandler);
 
 export default app;
