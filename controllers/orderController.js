@@ -6,6 +6,8 @@ export async function getAllOrders(req, res) {
     res.status(StatusCodes.OK).json(orders);
 }
 
+
+
 export async function getOrder(req, res) {
     const order = await orderService.getOrder(req.params.id);
     res.status(StatusCodes.OK).json(order);
