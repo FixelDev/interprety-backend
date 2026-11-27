@@ -23,6 +23,30 @@ export async function resetDatabase() {
     return { defaultCategory };
 }
 
+export async function seedProducts(categoryId) {
+    const firstProduct = await prisma.product.create({
+        data: {
+            name: 'Laptop 14"',
+            description: 'Ultrabook biurowy',
+            unitPrice: 3500.0,
+            weight: 1.35,
+            categoryId,
+        },
+    });
+
+    const secondProduct = await prisma.product.create({
+        data: {
+            name: 'Mysz bezprzewodowa',
+            description: 'Mysz optyczna 2.4GHz',
+            unitPrice: 150.0,
+            weight: 0.12,
+            categoryId,
+        },
+    });
+
+    return [firstProduct, secondProduct];
+}
+
 export async function closeDatabase() {
     await prisma.$disconnect();
 }
