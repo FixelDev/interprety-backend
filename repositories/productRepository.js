@@ -19,6 +19,12 @@ export function findOne(id) {
     });
 }
 
+export function findManyByIds(ids) {
+    return prisma.product.findMany({
+        where: { id: { in: ids } },
+    });
+}
+
 export function create(data) {
     return prisma.product.create({
         data,
@@ -28,11 +34,6 @@ export function create(data) {
     });
 }
 
-export function findCategoryById(categoryId) {
-    return prisma.category.findUnique({
-        where: { id: categoryId },
-    });
-}
 
 export function update(id, data) {
     return prisma.product.update({

@@ -1,5 +1,6 @@
 import * as productRepository from "../repositories/productRepository.js";
 import {BadRequest, NotFound, UnprocessableContent} from "../errors/AppError.js";
+import * as categoryRepository from "../repositories/categoryRepository.js";
 
 export async function getAllProducts() {
     return await productRepository.findAll();
@@ -60,7 +61,7 @@ export async function createProduct(payload) {
     }
 
 
-    const category = await productRepository.findCategoryById(categoryId);
+    const category = await categoryRepository.findOne(categoryId);
 
     if (!category) {
         throw new NotFound(`Kategoria o ID: ${categoryId} nie istnieje!`);

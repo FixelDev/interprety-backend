@@ -1,5 +1,7 @@
 import * as orderRepository from "../repositories/orderRepository.js";
 import {BadRequest, Conflict, NotFound, UnprocessableContent} from "../errors/AppError.js";
+import * as orderStatusRepository from "../repositories/orderStatusRepository.js";
+import * as productRepository from "../repositories/productRepository.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^\+48 \d{3} \d{3} \d{3}$/;
@@ -100,7 +102,7 @@ export async function createOrder(payload) {
     }
 
     const productIds = [...seenProductIds];
-    const products = await orderRepository.findProductsByIds(productIds);
+    const products = await productRepository.findManyByIds(productIds);
 
     if (products.length !== productIds.length) {
         const foundIds = new Set(products.map((p) => p.id));
@@ -109,7 +111,7 @@ export async function createOrder(payload) {
     }
 
     const productsMap = new Map(products.map((p) => [p.id, p]));
-    const initialStatus = await orderRepository.findStatusByName('NIEZATWIERDZONE');
+    const initialStatus = await orderStatusRepository.findByName('NIEZATWIERDZONE');
 
     const orderData = {
         userName: userName.trim(),

@@ -69,19 +69,6 @@ export function create(orderData, itemsData) {
     });
 }
 
-
-export function findStatusByName(name) {
-    return prisma.orderStatus.findUnique({
-        where: { name },
-    });
-}
-
-export function findProductsByIds(ids) {
-    return prisma.product.findMany({
-        where: { id: { in: ids } },
-    });
-}
-
 export function update(id, data) {
     return prisma.order.update({
         where: { id },
