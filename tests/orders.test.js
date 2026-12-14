@@ -93,10 +93,13 @@ function changeOrderInvalidStatusTransitionTest() {
 
         expect(changeOrderStatusRes.status).toBe(StatusCodes.CONFLICT);
 
-        await request(app).patch(`/orders/${orderId}/status`)
+        changeOrderStatusRes = await request(app).patch(`/orders/${orderId}/status`)
             .send({
                 status: "ANULOWANE"
             });
+
+        expect(changeOrderStatusRes.status).toBe(StatusCodes.OK);
+
 
         changeOrderStatusRes = await request(app).patch(`/orders/${orderId}/status`)
             .send({
