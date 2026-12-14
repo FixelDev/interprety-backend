@@ -163,7 +163,7 @@ export async function updateOrderStatus(id, payload) {
         throw new Conflict(`Niedozwolona zmiana stanu zamówienia z: ${currentStatusName} na: ${nextStatusName}!`);
     }
 
-    const targetStatus = await orderRepository.findStatusByName(nextStatusName);
+    const targetStatus = await orderStatusRepository.findByName(nextStatusName);
 
     const updateData = {
         orderStatus: {
