@@ -131,7 +131,7 @@ export async function updateProduct(id, payload) {
     }
 
     if (categoryId !== undefined) {
-        const category = await productRepository.findCategoryById(categoryId);
+        const category = await categoryRepository.findOne(categoryId);
 
         if (!category) {
             throw new NotFound(`Kategoria o ID: ${categoryId} nie istnieje!`);
